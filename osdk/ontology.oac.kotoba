@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4763
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sportsretailops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4763")
+  (:iri-base "https://itonami.cloud/ns/sports-retail-ops#")
+
+  (class :sports-retail-ops/RetailTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/transactionType :sports-retail-ops/totalAmount :sports-retail-ops/occurredAt :sports-retail-ops/isCompleted])
+    (:invariant "totalAmount >= 0 AND itemsInTransaction.size() >= 1")
+    (:meaning "Enforces that every RetailTransaction references at least one InventoryItem and that totalAmount is non-negative."))
+
+  (class :sports-retail-ops/InventoryItem
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/skuCode :sports-retail-ops/quantityOnHand :sports-retail-ops/unitPrice :sports-retail-ops/hasSafetyFlag :sports-retail-ops/lastRestockedAt])
+    (:invariant "hasSafetyFlag == true => safetyConcernsForItem.exists(s => s.isResolved == false)")
+    (:meaning "Ensures that any InventoryItem with hasSafetyFlag=true must have at least one unresolved SafetyConcern linked."))
+
+  (class :sports-retail-ops/FittingSession
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/sessionDate :sports-retail-ops/durationMinutes :sports-retail-ops/isCompleted :sports-retail-ops/fittingOutcome])
+    (:invariant "isFulfilled == true => estimatedDeliveryDate <= now()")
+    (:meaning "Guarantees that a fulfilled SupplyOrder must have a delivery date in the past relative to the current time."))
+
+  (class :sports-retail-ops/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/vendorName :sports-retail-ops/orderDate :sports-retail-ops/estimatedDeliveryDate :sports-retail-ops/totalCost :sports-retail-ops/isFulfilled])
+    (:invariant "FORALL (a1, a2) IN assignments WHERE a1.staffName == a2.staffName AND a1.shiftStart < a2.shiftEnd AND a2.shiftStart < a1.shiftEnd => false")
+    (:meaning "Prevents overlapping shifts for the same staff member within a single day."))
+
+  (class :sports-retail-ops/FloorStaffAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/staffName :sports-retail-ops/shiftStart :sports-retail-ops/shiftEnd :sports-retail-ops/isOnDuty])
+    (:invariant "isCompleted == true => fittingOutcome != null AND fittingOutcome != ''")
+    (:meaning "Requires that a completed FittingSession must have a defined fittingOutcome."))
+
+  (class :sports-retail-ops/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-retail-ops/DomainGovernedArtifact])
+    (:primary-key :sports-retail-ops/entityId)
+    (:required [:sports-retail-ops/entityId :sports-retail-ops/concernDescription :sports-retail-ops/severityLevel :sports-retail-ops/reportedAt :sports-retail-ops/isResolved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A flagged product-safety issue raised by staff or customers regarding sporting equipment."))
+
+  (relation :sports-retail-ops/transactionContainsItem
+    (:from :sports-retail-ops/RetailTransaction)
+    (:to :sports-retail-ops/InventoryItem)
+    (:foreign-key :sports-retail-ops/entityId))
+
+  (relation :sports-retail-ops/fittingSessionForItem
+    (:from :sports-retail-ops/FittingSession)
+    (:to :sports-retail-ops/InventoryItem)
+    (:foreign-key :sports-retail-ops/entityId))
+
+  (relation :sports-retail-ops/supplyOrderForItem
+    (:from :sports-retail-ops/SupplyOrder)
+    (:to :sports-retail-ops/InventoryItem)
+    (:foreign-key :sports-retail-ops/entityId))
+
+  (relation :sports-retail-ops/staffAssignmentCoversTransaction
+    (:from :sports-retail-ops/FloorStaffAssignment)
+    (:to :sports-retail-ops/RetailTransaction)
+    (:foreign-key :sports-retail-ops/entityId))
+
+  (relation :sports-retail-ops/safetyConcernForItem
+    (:from :sports-retail-ops/SafetyConcern)
+    (:to :sports-retail-ops/InventoryItem)
+    (:foreign-key :sports-retail-ops/entityId))
+
+  (action :sports-retail-ops/log-retail-transaction
+    (:target :sports-retail-ops/RetailTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new sale, return, or exchange event in the store's transaction ledger."))
+
+  (action :sports-retail-ops/flag-safety-concern
+    (:target :sports-retail-ops/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a product-safety concern against a sporting-equipment item for review and potential recall."))
+
+  (action :sports-retail-ops/place-supply-order
+    (:target :sports-retail-ops/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new purchase order to a registered vendor for inventory replenishment."))
+
+  (action :sports-retail-ops/assign-floor-staff
+    (:target :sports-retail-ops/FloorStaffAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedule a staff member to a shift on the store floor."))
+
+  (action :sports-retail-ops/resolve-safety-concern
+    (:target :sports-retail-ops/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a previously flagged safety concern as resolved after corrective action."))
+
+)
