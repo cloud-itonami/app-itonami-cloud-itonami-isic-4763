@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RetailTransaction } from './RetailTransaction.js';
-import type { FittingSession } from './FittingSession.js';
-import type { SupplyOrder } from './SupplyOrder.js';
-import type { SafetyConcern } from './SafetyConcern.js';
+import type { Isic4763ConceptNode } from './Isic4763ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,29 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace InventoryItem {
+export namespace Isic4763CrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasSafetyFlag'
-    | 'lastRestockedAt'
-    | 'quantityOnHand'
-    | 'skuCode'
-    | 'unitPrice'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fittingSessionsForItem: $SingleLinkAccessor<FittingSession>;
-    readonly safetyConcernsForItem: $SingleLinkAccessor<SafetyConcern>;
-    readonly supplyOrdersForItem: $SingleLinkAccessor<SupplyOrder>;
-    readonly transactionsForItem: $SingleLinkAccessor<RetailTransaction>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic4763ConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +58,15 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,33 +82,33 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'HasSafetyFlag'
+     *   display name: 'MappingRelation'
      */
-    readonly hasSafetyFlag: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRestockedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRestockedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityOnHand'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly quantityOnHand: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SkuCode'
+     *   display name: 'TargetConceptCode'
      */
-    readonly skuCode: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitPrice'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly unitPrice: $PropType['double'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,35 +124,35 @@ export namespace InventoryItem {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<InventoryItem, InventoryItem.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4763CrosswalkEdge, Isic4763CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InventoryItem.Props = keyof InventoryItem.Props,
-  > = $Osdk.Instance<InventoryItem, OPTIONS, K>;
+    K extends keyof Isic4763CrosswalkEdge.Props = keyof Isic4763CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic4763CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InventoryItem.Props = keyof InventoryItem.Props,
+    K extends keyof Isic4763CrosswalkEdge.Props = keyof Isic4763CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface InventoryItem extends $ObjectTypeDefinition {
+export interface Isic4763CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'InventoryItem';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic4763CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: InventoryItem.ObjectSet;
-    props: InventoryItem.Props;
-    linksType: InventoryItem.Links;
-    strictProps: InventoryItem.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'InventoryItem';
-    description: "A sporting-equipment SKU tracked in the store's stock ledger with quantity and safety status.";
-    displayName: 'Inventory Item';
+    objectSet: Isic4763CrosswalkEdge.ObjectSet;
+    props: Isic4763CrosswalkEdge.Props;
+    linksType: Isic4763CrosswalkEdge.Links;
+    strictProps: Isic4763CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic4763CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-4763 concepts to external registries.';
+    displayName: 'ISIC-4763 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,21 +160,30 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fittingSessionsForItem: $ObjectMetadata.Link<FittingSession, false>;
-      safetyConcernsForItem: $ObjectMetadata.Link<SafetyConcern, false>;
-      supplyOrdersForItem: $ObjectMetadata.Link<SupplyOrder, false>;
-      transactionsForItem: $ObjectMetadata.Link<RetailTransaction, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic4763ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +193,15 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,33 +217,33 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasSafetyFlag'
+       *   display name: 'MappingRelation'
        */
-      hasSafetyFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRestockedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRestockedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityOnHand'
+       *   display name: 'RepositoryAnchorId'
        */
-      quantityOnHand: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SkuCode'
+       *   display name: 'TargetConceptCode'
        */
-      skuCode: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitPrice'
+       *   display name: 'TargetSchemeCode'
        */
-      unitPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,21 +257,21 @@ export interface InventoryItem extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.InventoryItem';
+    rid: 'ri.Isic4763CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const InventoryItem = {
+export const Isic4763CrosswalkEdge = {
   type: 'object',
-  apiName: 'InventoryItem',
+  apiName: 'Isic4763CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.InventoryItem',
+    rid: 'ri.Isic4763CrosswalkEdge',
   },
-} satisfies InventoryItem & { internalDoNotUseMetadata: { rid: string } } as InventoryItem;
+} satisfies Isic4763CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic4763CrosswalkEdge;
